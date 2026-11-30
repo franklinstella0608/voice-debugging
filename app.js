@@ -74,3 +74,20 @@ function copyCode(){
   navigator.clipboard.writeText(window.fixedCodeGlobal);
   alert("Correct Code Copy Ayyindhi!");
 }
+// VOICE FUNCTION
+function startVoice(){
+  let voiceText = document.getElementById('voiceText');
+  if(!('webkitSpeechRecognition' in window)){
+    voiceText.innerText = "Sorry, ee browser lo voice work avvadu. Chrome lo open cheyi!";
+    return;
+  }
+  let recognition = new webkitSpeechRecognition();
+  recognition.lang = 'te-IN';
+  recognition.onstart = function(){ voiceText.innerText = "🎤 Vinutunnanu... Cheppu!"; };
+  recognition.onresult = function(event){
+    let text = event.results[0][0].transcript;
+    voiceText.innerText = "Nuvvu cheppindhi: " + text;
+    document.getElementById('codeInput').value = text;
+  };
+  recognition.start();
+}
