@@ -3,47 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voice Debugging - 6 Languages</title>
+<title>Voice Debugging</title>
 <style>
-body{margin:0;font-family:Arial;background:#0f172a;color:white}
-header{padding:20px;text-align:center;background:#1e293b}
-.container{max-width:800px;margin:20px auto;padding:0 15px}
-.card{background:#1e293b;border-radius:12px;padding:20px;margin-bottom:15px}
-select,textarea{width:100%;padding:12px;border-radius:8px;border:none;margin-top:8px;font-size:15px}
-textarea{background:#0f172a;color:white;min-height:130px}
-button{padding:12px 18px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:10px}
-.btn{width:100%;background:#22c55e;color:white}
-.mic{background:#facc15;color:black}
-.stop{background:#f59e0b;color:black}
-.lang-btn{background:#334155;color:white}
-.lang-btn.active{background:#22c55e;color:black}
-.output{background:#0f172a;border-radius:8px;padding:15px;white-space:pre-wrap;min-height:100px}
+body{ background:#020617; color:white; font-family:Arial; padding:20px; margin:0; }
+h1{ color:#3b82f6; font-size:28px; margin:5px 0; }
+p{ color:#cbd5e1; }
+label{ display:block; margin:15px 0 5px; }
+select, textarea{ width:100%; padding:12px; border-radius:8px; border:none; font-size:16px; box-sizing:border-box; }
+textarea{ height:120px; }
+#debugBtn{ width:100%; background:#22c55e; color:white; border:none; padding:14px; border-radius:8px; font-size:17px; font-weight:bold; margin-top:15px; }
+#speakAgainBtn{ width:100%; background:#2563eb; color:white; border:none; padding:14px; border-radius:8px; font-size:17px; font-weight:bold; margin-top:10px; }
+#result{ background:#1e3a8a; padding:14px; border-radius:8px; margin-top:15px; font-size:16px; line-height:1.5; }
 </style>
 </head>
 <body>
-<header><h1 id="mainTitle">Voice Debugging</h1><p>Code Paste Cheyi - Error Fix Cheyi - Nee Language lo Nerchuko!</p></header>
-<div class="container">
-<div class="card">
-<h3>1. Nee Language Select Cheyi</h3>
-<button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
-<button class="lang-btn active" id="btn-te" onclick="setLang('te')">Telugu</button>
-<button class="lang-btn" id="btn-hi" onclick="setLang('hi')">Hindi</button>
-<button class="lang-btn" id="btn-ta" onclick="setLang('ta')">Tamil</button>
-<button class="lang-btn" id="btn-kn" onclick="setLang('kn')">Kannada</button>
-<button class="lang-btn" id="btn-ml" onclick="setLang('ml')">Malayalam</button>
-</div>
-<div class="card">
-<h3 id="pasteLabel">Paste Your Code Here</h3>
-<textarea id="codeInput" placeholder="Ex: consol.log('hi'"></textarea>
-<button class="btn" id="checkBtn" onclick="checkCode()">Check & Fix Code</button>
-<div id="result" style="margin-top:15px"></div>
-</div>
-<div class="card">
-<h3>2. Voice Tho Kuda Cheppochu</h3>
-<button class="mic" onclick="startVoice()">🎤 START VOICE</button>
-<p id="voiceText">Voice text ikkada vasthundi...</p>
-</div>
-</div>
+
+<h1>🎙️ Voice Debugging</h1>
+<p>Code lo error ni Voice lo vinnaandi - 6 Languages lo!</p>
+
+<label>Programming Language:</label>
+<select id="progLang">
+<option value="python">Python</option>
+<option value="c">C</option>
+<option value="cpp">C++</option>
+<option value="java">Java</option>
+<option value="html">HTML</option>
+<option value="css">CSS</option>
+<option value="javascript">JavaScript</option>
+</select>
+
+<label>Voice Language:</label>
+<select id="voiceLang">
+<option value="english">English</option>
+<option value="telugu">Telugu</option>
+<option value="tamil">Tamil</option>
+<option value="hindi">Hindi</option>
+<option value="kannada">Kannada</option>
+<option value="malayalam">Malayalam</option>
+</select>
+
+<br><br>
+<textarea id="codeInput" placeholder="print('hello')">print('hello')</textarea>
+
+<button id="debugBtn" onclick="debugAndSpeak()">🔊 Debug & Speak</button>
+<button id="speakAgainBtn" onclick="speakAgain()">🔊 Malli Vinuc</button>
+
+<div id="result">VOICE: Ikkada result vasthundi</div>
+
 <script src="app.js"></script>
 </body>
 </html>
