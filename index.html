@@ -19,7 +19,7 @@ textarea{ height:120px; }
 <body>
 
 <h1>🎙️ Voice Debugging</h1>
-<p>Code lo error ni Voice lo vinnaandi - 6 Languages lo!</p>
+<p>Hear your code error in Voice - in English!</p>
 
 <label>Programming Language:</label>
 <select id="progLang">
@@ -32,23 +32,13 @@ textarea{ height:120px; }
 <option value="javascript">JavaScript</option>
 </select>
 
-<label>Voice Language:</label>
-<select id="voiceLang">
-<option value="english">English</option>
-<option value="telugu">Telugu</option>
-<option value="tamil">Tamil</option>
-<option value="hindi">Hindi</option>
-<option value="kannada">Kannada</option>
-<option value="malayalam">Malayalam</option>
-</select>
-
 <br><br>
-<textarea id="codeInput" placeholder="print('hello')">print('hello')</textarea>
+<textarea id="codeInput">print('hello')</textarea>
 
 <button id="debugBtn" onclick="debugAndSpeak()">🔊 Debug & Speak</button>
-<button id="speakAgainBtn" onclick="speakAgain()">🔊 Malli Vinuc</button>
+<button id="speakAgainBtn" onclick="speakAgain()">🔊 Listen Again</button>
 
-<div id="result">VOICE: Ikkada result vasthundi</div>
+<div id="result">VOICE: Result will appear here</div>
 
 <script src="app.js"></script>
 </body>
