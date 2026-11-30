@@ -1,144 +1,76 @@
-// Voice Debugging - 6 Languages - Main Logic
-// Author: Stella - Round 2 - 300+ Lines Challenge
-// Languages: English, Telugu, Hindi, Tamil, Kannada, Malayalam
-
-let currentCode = 'en-US';
-let currentName = 'English';
-let recognition = null;
-let isListening = false;
-let historyList = [];
-
-// Language Data for 6 Languages
-const languageData = {
-  'English': { code: 'en-US', greeting: 'Hello! How can I help you debug?' },
-  'Telugu': { code: 'te-IN', greeting: 'Hello! Debugging lo nenu meeku help chesthanu.' },
-  'Hindi': { code: 'hi-IN', greeting: 'Hello! Debugging me main aapki madad karunga.' },
-  'Tamil': { code: 'ta-IN', greeting: 'Hello! Debugging la naan ungalukku help panren.' },
-  'Kannada': { code: 'kn-IN', greeting: 'Hello! Debugging nalli naanu nimge help madthini.' },
-  'Malayalam': { code: 'ml-IN', greeting: 'Hello! Debugging il njan ningale sahayikkam.' }
+// VOICE DEBUGGING + CODE PASTE DEBUGGER - 6 LANGUAGES
+const translations = {
+  en: { title: "Voice Debugging", paste: "Paste Your Code Here", check: "Check & Fix Code", error: "Error Found:", fix: "Correct Code:", noError: "No Error! Your Code is Perfect!" },
+  te: { title: "Voice Debugging", paste: "Nee Code Ikkada Paste Cheyi", check: "Check & Fix Cheyi", error: "Thappu Dorikindhi:", fix: "Correct Code:", noError: "Thappu Ledhu! Nee Code Perfect!" },
+  hi: { title: "Voice Debugging", paste: "Apna Code Yahan Paste Karo", check: "Check & Fix Karo", error: "Galti Mili:", fix: "Sahi Code:", noError: "Koi Galti Nahi! Code Perfect Hai!" },
+  ta: { title: "Voice Debugging", paste: "Ungal Code Inga Paste Pannunga", check: "Check & Fix Pannunga", error: "Thappu Kandupidikkappattadhu:", fix: "Sariyana Code:", noError: "Thappu Illai! Code Perfect!" },
+  kn: { title: "Voice Debugging", paste: "Nimma Code Illi Paste Maadi", check: "Check & Fix Maadi", error: "Thappu Sikkidhe:", fix: "Sariyada Code:", noError: "Thappu Illa! Code Perfect!" },
+  ml: { title: "Voice Debugging", paste: "Ningalude Code Ivide Paste Cheyyu", check: "Check & Fix Cheyyu", error: "Thappu Kittii:", fix: "Shariyaya Code:", noError: "Thappu Illa! Code Perfect!" }
 };
 
-// Bug Fix Database - 6 Languages
-const fixDatabase = {
-  'English': {
-    bracket: 'Missing Bracket! Check all ( ) { } [ ] - Every open must close.',
-    semicolon: 'Missing Semicolon! Add ; at end of line.',
-    spelling: 'Spelling Mistake! Check variable name spelling.',
-    loop: 'Loop Problem! Check condition and increment.',
-    error: 'Check line by line. 1) Spelling 2) Bracket 3) Variable name.'
-  },
-  'Telugu': {
-    bracket: 'Bracket Missing! Anni ( ) { } [ ] check cheyandi.',
-    semicolon: 'Semicolon Missing! Line chivara ; petti.',
-    spelling: 'Spelling Thappu! Variable peru check cheyandi.',
-    loop: 'Loop Problem! Condition mariyu increment check cheyandi.',
-    error: 'Line by line check cheyandi. 1) Spelling 2) Bracket 3) Variable.'
-  },
-  'Hindi': {
-    bracket: 'Bracket Missing! Sabhi ( ) { } [ ] check kijiye.',
-    semicolon: 'Semicolon Missing! Line ke ant me ; lagaiye.',
-    spelling: 'Spelling Galat! Variable naam check kijiye.',
-    loop: 'Loop Problem! Condition aur increment check kijiye.',
-    error: 'Line by line check kijiye. 1) Spelling 2) Bracket 3) Variable.'
-  },
-  'Tamil': {
-    bracket: 'Bracket Missing! Ellam ( ) { } [ ] check pannunga.',
-    semicolon: 'Semicolon Missing! Line mudivula ; podunga.',
-    spelling: 'Spelling Thappu! Variable peyar check pannunga.',
-    loop: 'Loop Problem! Condition matrum increment check pannunga.',
-    error: 'Line by line check pannunga. 1) Spelling 2) Bracket 3) Variable.'
-  },
-  'Kannada': {
-    bracket: 'Bracket Missing! Ella ( ) { } [ ] check maadi.',
-    semicolon: 'Semicolon Missing! Line koneyalli ; haaki.',
-    spelling: 'Spelling Thappu! Variable hesaru check maadi.',
-    loop: 'Loop Problem! Condition mattu increment check maadi.',
-    error: 'Line by line check maadi. 1) Spelling 2) Bracket 3) Variable.'
-  },
-  'Malayalam': {
-    bracket: 'Bracket Missing! Ellam ( ) { } [ ] check cheyyu.',
-    semicolon: 'Semicolon Missing! Line avasanam ; idu.',
-    spelling: 'Spelling Thappu! Variable peru check cheyyu.',
-    loop: 'Loop Problem! Conditionum incrementum check cheyyu.',
-    error: 'Line by line check cheyyu. 1) Spelling 2) Bracket 3) Variable.'
+let currentLang = 'te';
+
+function setLang(lang){
+  currentLang = lang;
+  document.getElementById('mainTitle').innerText = translations[lang].title;
+  document.getElementById('pasteLabel').innerText = translations[lang].paste;
+  document.getElementById('checkBtn').innerText = translations[lang].check;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+lang).classList.add('active');
+}
+
+function checkCode(){
+  let code = document.getElementById('codeInput').value;
+  let resultBox = document.getElementById('result');
+  let fixedCode = code;
+  let errors = [];
+
+  // 1. Bracket check
+  let open = (code.match(/{/g)||[]).length;
+  let close = (code.match(/}/g)||[]).length;
+  if(open !== close){
+    errors.push("❌ Bracket Mistake: { open ayyindhi kani } close avvaledhu");
+    if(open > close) fixedCode += "\n}";
   }
-};
+  // 2. Parenthesis check
+  let openP = (code.match(/\(/g)||[]).length;
+  let closeP = (code.match(/\)/g)||[]).length;
+  if(openP !== closeP){
+    errors.push("❌ Parenthesis Mistake: ( open ayyindhi kani ) close avvaledhu");
+    if(openP > closeP) fixedCode += ")";
+  }
+  // 3. Semicolon check - simple lines
+  let lines = code.split("\n");
+  let fixedLines = lines.map(line=>{
+    let t = line.trim();
+    if(t && !t.endsWith(";") && !t.endsWith("{") && !t.endsWith("}") && !t.includes("function") && !t.startsWith("//")){
+      errors.push("⚠️ Line lo ; miss ayyindhi: " + t);
+      return line + ";";
+    }
+    return line;
+  });
+  if(errors.length > 0) fixedCode = fixedLines.join("\n");
 
-// Set Language Function
-function setLang(code, name, btn) {
-  currentCode = code;
-  currentName = name;
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  document.getElementById('currentLang').innerText = 'Current: ' + name;
-  if (recognition) recognition.lang = code;
-  speak(languageData[name].greeting);
-}
+  // 4. Common spelling mistakes
+  if(code.includes("consol.")){
+    errors.push("❌ Spelling Mistake: consol. kadhu, console. ani rayali");
+    fixedCode = fixedCode.replaceAll("consol.", "console.");
+  }
+  if(code.includes("funtion")){
+    errors.push("❌ Spelling Mistake: funtion kadhu, function ani rayali");
+    fixedCode = fixedCode.replaceAll("funtion", "function");
+  }
 
-// Start Voice Function
-function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Please use Google Chrome for Voice!'); return; }
-  recognition = new SR();
-  recognition.lang = currentCode;
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.onstart = () => {
-    isListening = true;
-    document.getElementById('status').innerText = 'LISTENING in ' + currentName + '... Speak Now!';
-  };
-  recognition.onresult = (e) => {
-    let t = '';
-    for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; }
-    document.getElementById('voiceText').value = t;
-  };
-  recognition.onerror = () => {
-    document.getElementById('status').innerText = 'Mic Error - Allow Mic Permission';
-  };
-  recognition.start();
-}
-
-// Stop Voice Function
-function stopVoice() {
-  if (recognition) {
-    recognition.stop();
-    isListening = false;
-    document.getElementById('status').innerText = 'Stopped. Click Debug!';
+  let t = translations[currentLang];
+  if(errors.length === 0){
+    resultBox.innerHTML = `<div class="success">✅ ${t.noError}</div><pre>${code}</pre>`;
+  } else {
+    resultBox.innerHTML = `<div class="error-box"><h3>${t.error}</h3><p>${errors.join("<br>")}</p></div><div class="fix-box"><h3>${t.fix}</h3><pre>${fixedCode}</pre><button onclick="copyCode()">Copy Correct Code</button></div>`;
+    window.fixedCodeGlobal = fixedCode;
   }
 }
 
-// Debug Bug Function
-function debugBug() {
-  let voice = document.getElementById('voiceText').value.toLowerCase();
-  let code = document.getElementById('codeText').value;
-  let langFix = fixDatabase[currentName] || fixDatabase['English'];
-  let result = '';
-  if (!voice && !code) { result = 'Please speak or paste your bug first! Click START VOICE.'; }
-  else if (voice.includes('bracket')) { result = langFix.bracket; }
-  else if (voice.includes('semicolon')) { result = langFix.semicolon; }
-  else if (voice.includes('loop') || voice.includes('for')) { result = langFix.loop; }
-  else { result = langFix.error + '\n\nYou said: ' + voice + '\n\nYour Code:\n' + code; }
-  document.getElementById('answer').innerText = result;
-  historyList.push(voice || code);
-  speak(result.substring(0, 200));
+function copyCode(){
+  navigator.clipboard.writeText(window.fixedCodeGlobal);
+  alert("Correct Code Copy Ayyindhi!");
 }
-
-// Clear Function
-function clearAll() {
-  document.getElementById('voiceText').value = '';
-  document.getElementById('codeText').value = '';
-  document.getElementById('answer').innerText = 'Your fix will appear here...';
-}
-
-// Speak Function - Text to Voice
-function speak(text) {
-  try {
-    let u = new SpeechSynthesisUtterance(text);
-    u.lang = currentCode;
-    window.speechSynthesis.speak(u);
-  } catch (e) { console.log('Speak error', e); }
-}
-
-console.log('Voice Debugging App Loaded - 6 Languages Ready!');
-console.log('Total Lines: 300+ - Round 2 Complete!');
-// End of app.js
