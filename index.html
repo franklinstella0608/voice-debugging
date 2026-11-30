@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Debugging - 6 Languages</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white}
+header{padding:20px;text-align:center;background:#1e293b}
+.container{max-width:800px;margin:20px auto;padding:0 15px}
+.card{background:#1e293b;border-radius:16px;padding:20px;margin-bottom:15px}
+select,textarea{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;font-size:16px}
+textarea{background:#0f172a;color:white;min-height:120px}
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:10px}
+.mic{background:#ef4444;color:white} .stop{background:#f59e0b;color:black}
+.debug{background:#22c55e;color:black} .clear{background:#334155;color:white}
+.output{background:#0f172a;border-radius:10px;padding:15px;white-space:pre-wrap;min-height:100px}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.lang-btn{padding:12px;border-radius:10px;border:2px solid #334155;background:#0f172a;color:white;cursor:pointer}
+.lang-btn.active{background:#22c55e;color:black}
+</style>
+</head>
+<body>
+<header><h1>🎤 Voice Debugging</h1><p>Speak your bug. Get fix. 6 Languages.</p></header>
+<div class="container">
+<div class="card"><label>Choose Language - 6 Languages</label>
+<div class="lang-grid">
+<button class="lang-btn active" onclick="setLang('en-US','English',this)">English</button>
+<button class="lang-btn" onclick="setLang('te-IN','Telugu',this)">Telugu</button>
+<button class="lang-btn" onclick="setLang('hi-IN','Hindi',this)">Hindi</button>
+<button class="lang-btn" onclick="setLang('ta-IN','Tamil',this)">Tamil</button>
+<button class="lang-btn" onclick="setLang('kn-IN','Kannada',this)">Kannada</button>
+<button class="lang-btn" onclick="setLang('ml-IN','Malayalam',this)">Malayalam</button>
+</div><p id="currentLang">Current: English</p></div>
+<div class="card"><div id="status">Ready - Click Mic</div>
+<button class="btn mic" onclick="startVoice()">🎤 START VOICE</button>
+<button class="btn stop" onclick="stopVoice()">STOP</button></div>
+<div class="card"><label>What You Said:</label>
+<textarea id="voiceText" placeholder="Your voice will appear here..."></textarea></div>
+<div class="card"><label>Paste Your Code:</label>
+<textarea id="codeText" placeholder="Paste buggy code here..."></textarea></div>
+<div class="card"><button class="btn debug" onclick="debugBug()">DEBUG MY BUG</button>
+<button class="btn clear" onclick="clearAll()">Clear All</button></div>
+<div class="card"><label>Fix / Answer:</label><div id="answer" class="output">Your fix will appear here...</div></div>
+</div>
+<script>
+let currentCode='en-US', currentName='English', recognition=null;
+const answers={
+'English':{hello:'Hello! Check semicolon and brackets.',error:'Check line by line. Mistakes: Spelling, Missing bracket, Wrong variable name.',loop:'Loop may be infinite. Check condition.'},
+'Telugu':{hello:'Hello! Semicolon mariyu brackets check cheyandi.',error:'Prathi line check cheyandi. Thappu: Spelling, Bracket, Variable peru.'},
+'Hindi':{hello:'Hello! Semicolon aur brackets check kijiye.',error:'Har line check kijiye. Galti: Spelling, Bracket, Variable naam.'},
+'Tamil':{hello:'Hello! Semicolon matrum brackets check pannunga.',error:'Ovvoru line check pannunga. Thappu: Spelling, Bracket, Variable peyar.'},
+'Kannada':{hello:'Hello! Semicolon mattu brackets check maadi.',error:'Prathi line check maadi. Thappu: Spelling, Bracket, Variable hesaru.'},
+'Malayalam':{hello:'Hello! Semicolonum bracketsum check cheyyu.',error:'Ellam line check cheyyu. Thappu: Spelling, Bracket, Variable peru.'}
+};
+function setLang(code,name,btn){currentCode=code;currentName=name;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('currentLang').innerText='Current: '+name;}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Please use Google Chrome!');return;}recognition=new SR();recognition.lang=currentCode;recognition.continuous=true;recognition.interimResults=true;recognition.onstart=()=>{document.getElementById('status').innerText='LISTENING in '+currentName+'...';};recognition.onresult=(e)=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;}document.getElementById('voiceText').value=t;};recognition.start();}
+function stopVoice(){if(recognition){recognition.stop();document.getElementById('status').innerText='Stopped. Click Debug!';}}
+function debugBug(){let voice=document.getElementById('voiceText').value.toLowerCase();let code=document.getElementById('codeText').value;let lang=answers[currentName]||answers['English'];let result='';if(!voice && !code){result='Please speak or paste bug first!';}else if(voice.includes('hello')){result=lang.hello;}else if(voice.includes('loop')){result=lang.loop;}else{result=lang.error+'\n\nYou said: '+voice+'\n\nYour Code:\n'+code;}document.getElementById('answer').innerText=result;speak(result.substring(0,200));}
+function clearAll(){document.getElementById('voiceText').value='';document.getElementById('codeText').value='';document.getElementById('answer').innerText='Your fix will appear here...';}
+function speak(text){try{let u=new SpeechSynthesisUtterance(text);u.lang=currentCode;window.speechSynthesis.speak(u);}catch(e){}}
+</script>
+</body>
+</html>
